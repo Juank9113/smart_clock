@@ -1,0 +1,23 @@
+/* Tema oscuro mejorado */
+@import url("default.qss");
+
+/* Overrides específicos para tema oscuro */
+QWidget {
+    background-color: #0D0D0D;
+}
+
+QMainWindow {
+    background-color: #0D0D0D;
+}
+
+QLabel {
+    color: #FFFFFF;
+}
+
+QPushButton {
+    background-color: #6200EE;
+}
+
+QPushButton:hover {
+    background-color: #3700B3;
+}
