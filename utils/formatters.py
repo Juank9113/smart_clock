@@ -1,30 +1,23 @@
-from datetime import datetime
+"""Funciones de formato para mejorar la legibilidad en la UI."""
 
-def format_time(dt: datetime | None = None, fmt: str = "%H:%M:%S") -> str:
-    """
-    Formatea un objeto datetime a string. 
-    Si no se pasa nada (o se pasa None), usa la hora actual.
-    """
-    if dt is None:
-        dt = datetime.now()
-    return dt.strftime(fmt)
-
-def format_date(dt: datetime | None = None, fmt: str = "%A, %d %B %Y") -> str:
-    """
-    Formatea un objeto datetime a string de fecha. 
-    Si no se pasa nada (o se pasa None), usa la fecha actual.
-    """
-    if dt is None:
-        dt = datetime.now()
-    return dt.strftime(fmt)
 
 def format_alarm_time(time_str: str) -> str:
     """
-    Convierte formato 24h ('14:30') a formato 12h ('02:30 PM').
-    Si el formato es inválido, retorna el string original.
+    Convierte una hora en formato 24 horas ('HH:MM') a formato 12 horas con AM/PM.
+
+    Args:
+        time_str: Cadena de texto con la hora (ej. '14:30').
+
+    Returns:
+        str: Hora formateada (ej. '02:30 PM'). Si hay error, devuelve el texto original.
     """
     try:
-        dt = datetime.strptime(time_str, "%H:%M")
-        return dt.strftime("%I:%M %p")
-    except ValueError:
-        return time_str
+        hour, minute = map(int, time_str.split(":"))
+        period = "AM" if hour < 12 else "PM"
+        display_hour = hour % 12
+        if display_hour == 0:
+            display_hour = 12
+        return f"{display_hour:02d}:{minute:02d} {period}"
+    except (ValueError, AttributeError):
+        # Si el string no tiene el formato esperado, lo devuelve tal cual para evitar crashes
+        return str(time_str)

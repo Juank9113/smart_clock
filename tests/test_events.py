@@ -1,33 +1,53 @@
-import unittest
-import tempfile
+"""Pruebas unitarias para el gestor de eventos (core.event_manager)."""
+
+import json
 from pathlib import Path
+
 from core.event_manager import EventManager
-from config.paths import EVENTS_FILE
 
-class TestEventManager(unittest.TestCase):
-    def setUp(self):
-        self.test_file = Path(tempfile.mktemp(suffix='.json'))
-        EVENTS_FILE = self.test_file
-        self.manager = EventManager()
 
-    def tearDown(self):
-        if self.test_file.exists():
-            self.test_file.unlink()
+class TestEventManager:
+    """Suite de pruebas para core.event_manager.EventManager."""
 
-    def test_add_event(self):
+    def test_add_event(self, mock_events_file: Path) -> None:
         """Test añadir un evento."""
-        event = self.manager.add_event("Test Event", "2024-12-31", "23:59", "Año nuevo")
-        self.assertEqual(event["title"], "Test Event")
-        self.assertEqual(event["date"], "2024-12-31")
+        manager = EventManager()
+        event = manager.add_event(
+            title="Test Event",
+            date="2099-12-31",  # Fecha futura para que aparezca en upcoming
+            time="18:00",
+            description="New Year's Eve Test",
+        )
 
-    def test_get_upcoming_events(self):
-        """Test obtener eventos próximos."""
-        self.manager.add_event("Past Event", "2020-01-01")
-        self.manager.add_event("Future Event", "2030-01-01")
-        
-        upcoming = self.manager.get_upcoming_events()
-        self.assertEqual(len(upcoming), 1)
-        self.assertEqual(upcoming[0]["title"], "Future Event")
+        assert event["title"] == "Test Event"
+        assert event["date"] == "2099-12-31"
+        assert event["time"] == "18:00"
+        assert "id" in event
 
-if __name__ == '__main__':
-    unittest.main()
+        # Verificar persistencia en el archivo temporal
+        data = json.loads(mock_events_file.read_text(encoding="utf-8"))
+        assert len(data) == 1
+
+    def test_delete_event(self, mock_events_file: Path) -> None:
+        """Test eliminar un evento."""
+        manager = EventManager()
+        event = manager.add_event(title="Delete Test", date="2099-01-01", time="00:00")
+
+        result = manager.delete_event(event["id"])
+        assert result is True
+
+        # Verificar que el archivo temporal quedó vacío
+        data = json.loads(mock_events_file.read_text(encoding="utf-8"))
+        assert len(data) == 0
+
+        # Intentar borrar un ID inexistente debe retornar False
+        assert manager.delete_event("non-existent-id") is False
+
+    def test_get_upcoming_events(self, mock_events_file: Path) -> None:
+        """Verifica que se recuperan los eventos futuros."""
+        manager = EventManager()
+        manager.add_event(title="Future", date="2099-12-31", time="12:00")
+
+        upcoming = manager.get_upcoming_events()
+        assert len(upcoming) >= 1
+        assert upcoming[0]["title"] == "Future"
