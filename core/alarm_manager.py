@@ -1,8 +1,9 @@
 import logging
 import uuid
 from datetime import datetime, timezone
-from data.storage import Storage
+
 from config.paths import ALARMS_FILE
+from data.storage import Storage
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +19,7 @@ class AlarmManager:
 
     def add_alarm(self, time: str, label: str, days: list[int] | None = None, enabled: bool = True) -> dict:
         if days is None:
-            days = list(range(7)) # 0=Lunes, 6=Domingo
+            days: list[int] = list(range(7)) # 0=Lunes, 6=Domingo
             
         new_alarm = {
             "id": str(uuid.uuid4()),
