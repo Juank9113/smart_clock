@@ -1,7 +1,6 @@
-import uuid
 import logging
-from typing import List, Dict
-from datetime import datetime
+import uuid
+from datetime import datetime, timezone
 from data.storage import Storage
 from config.paths import ALARMS_FILE
 
@@ -11,13 +10,13 @@ class AlarmManager:
     """Gestiona el ciclo de vida completo de las alarmas (CRUD) y su verificación."""
     
     def __init__(self):
-        self.alarms: List[Dict] = Storage.load_json(ALARMS_FILE, [])
+        self.alarms: list[dict] = Storage.load_json(ALARMS_FILE, [])
         logger.info(f"AlarmManager: Cargadas {len(self.alarms)} alarmas.")
 
-    def get_all_alarms(self) -> List[Dict]:
+    def get_all_alarms(self) -> list[dict]:
         return self.alarms
 
-    def add_alarm(self, time: str, label: str, days: List[int] = None, enabled: bool = True) -> Dict:
+    def add_alarm(self, time: str, label: str, days: list[int] | None = None, enabled: bool = True) -> dict:
         if days is None:
             days = list(range(7)) # 0=Lunes, 6=Domingo
             
@@ -27,7 +26,7 @@ class AlarmManager:
             "label": label,
             "days": days,         # Lista de días de la semana (0-6)
             "enabled": enabled,
-            "created_at": datetime.now().isoformat()
+            "created_at": datetime.now(timezone.utc).isoformat()
         }
         self.alarms.append(new_alarm)
         self._save()
@@ -58,7 +57,7 @@ class AlarmManager:
                 return alarm["enabled"]
         return False
 
-    def check_alarms(self, current_time: datetime) -> List[Dict]:
+    def check_alarms(self, current_time: datetime) -> list[dict]:
         """Revisa si alguna alarma debe sonar en el minuto y día actual."""
         triggered = []
         current_hm = current_time.strftime("%H:%M")
