@@ -1,14 +1,17 @@
 import logging
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel
+
 from PyQt6.QtCore import Qt
-from config.themes import THEMES
+from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
+
 from config.settings import DEFAULT_THEME
+from config.themes import THEMES
 
 logger = logging.getLogger(__name__)
 
+
 class ClockDisplay(QWidget):
     """Widget que muestra la hora y fecha actual con estilos personalizables."""
-    
+
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.theme = THEMES.get(DEFAULT_THEME, THEMES["dark"])
@@ -17,7 +20,7 @@ class ClockDisplay(QWidget):
     def _setup_ui(self):
         layout = QVBoxLayout()
         layout.setSpacing(10)
-        
+
         # Etiqueta de hora
         self.time_label = QLabel("00:00:00")
         self.time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -27,7 +30,7 @@ class ClockDisplay(QWidget):
             color: {self.theme['accent_color']};
             font-family: 'Digital-7', 'Courier New', monospace;
         """)
-        
+
         # Etiqueta de fecha
         self.date_label = QLabel("Cargando...")
         self.date_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -41,7 +44,7 @@ class ClockDisplay(QWidget):
         layout.addWidget(self.time_label)
         layout.addWidget(self.date_label)
         layout.addStretch()
-        
+
         self.setLayout(layout)
         logger.info("ClockDisplay inicializado.")
 

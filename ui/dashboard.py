@@ -1,19 +1,35 @@
 import logging
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
-                             QListWidget, QListWidgetItem, QPushButton, QTabWidget)
+
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
 from core.alarm_manager import AlarmManager
 from core.event_manager import EventManager
 from utils.formatters import format_alarm_time
 
 logger = logging.getLogger(__name__)
 
+
 class Dashboard(QWidget):
     """Panel de control principal para alarmas y eventos."""
-    
+
     alarm_triggered = pyqtSignal(dict)  # Señal cuando una alarma debe sonar
-    
-    def __init__(self, alarm_manager: AlarmManager, event_manager: EventManager, parent: QWidget | None = None):
+
+    def __init__(
+        self,
+        alarm_manager: AlarmManager,
+        event_manager: EventManager,
+        parent: QWidget | None = None,
+    ):
         super().__init__(parent)
         self.alarm_manager = alarm_manager
         self.event_manager = event_manager
@@ -22,14 +38,14 @@ class Dashboard(QWidget):
 
     def _setup_ui(self):
         layout = QVBoxLayout()
-        
+
         # Tabs para alarmas y eventos
         self.tabs = QTabWidget()
-        
+
         # Tab de Alarmas
         self.alarms_tab = QWidget()
         alarms_layout = QVBoxLayout()
-        
+
         self.alarms_list = QListWidget()
         self.alarms_list.setStyleSheet("""
             QListWidget {
@@ -47,27 +63,27 @@ class Dashboard(QWidget):
                 color: black;
             }
         """)
-        
+
         btn_layout = QHBoxLayout()
         self.btn_add_alarm = QPushButton("➕ Nueva Alarma")
         self.btn_delete_alarm = QPushButton("🗑️ Eliminar")
         self.btn_toggle_alarm = QPushButton("⏸️ Activar/Desactivar")
-        
+
         btn_layout.addWidget(self.btn_add_alarm)
         btn_layout.addWidget(self.btn_toggle_alarm)
         btn_layout.addWidget(self.btn_delete_alarm)
-        
+
         alarms_layout.addWidget(QLabel("📋 Mis Alarmas"))
         alarms_layout.addWidget(self.alarms_list)
         alarms_layout.addLayout(btn_layout)
-        
+
         self.alarms_tab.setLayout(alarms_layout)
         self.tabs.addTab(self.alarms_tab, "Alarmas")
-        
+
         # Tab de Eventos
         self.events_tab = QWidget()
         events_layout = QVBoxLayout()
-        
+
         self.events_list = QListWidget()
         self.events_list.setStyleSheet("""
             QListWidget {
@@ -81,31 +97,31 @@ class Dashboard(QWidget):
                 border-bottom: 1px solid #333;
             }
         """)
-        
+
         btn_layout_events = QHBoxLayout()
         self.btn_add_event = QPushButton("➕ Nuevo Evento")
         self.btn_delete_event = QPushButton("🗑️ Eliminar")
-        
+
         btn_layout_events.addWidget(self.btn_add_event)
         btn_layout_events.addWidget(self.btn_delete_event)
-        
+
         events_layout.addWidget(QLabel("📅 Próximos Eventos"))
         events_layout.addWidget(self.events_list)
         events_layout.addLayout(btn_layout_events)
-        
+
         self.events_tab.setLayout(events_layout)
         self.tabs.addTab(self.events_tab, "Eventos")
-        
+
         layout.addWidget(self.tabs)
         self.setLayout(layout)
-        
+
         # Conectar señales
         self.btn_add_alarm.clicked.connect(self._on_add_alarm)
         self.btn_delete_alarm.clicked.connect(self._on_delete_alarm)
         self.btn_toggle_alarm.clicked.connect(self._on_toggle_alarm)
         self.btn_add_event.clicked.connect(self._on_add_event)
         self.btn_delete_event.clicked.connect(self._on_delete_event)
-        
+
         logger.info("Dashboard inicializado.")
 
     def refresh_data(self):
@@ -133,6 +149,7 @@ class Dashboard(QWidget):
 
     def _on_add_alarm(self):
         from ui.alarm_dialog import AlarmDialog
+
         dialog = AlarmDialog(parent=self.window())
         if dialog.exec():
             alarm_data = dialog.get_alarm_data()
@@ -155,6 +172,7 @@ class Dashboard(QWidget):
 
     def _on_add_event(self):
         from ui.event_dialog import EventDialog
+
         dialog = EventDialog(parent=self.window())
         if dialog.exec():
             event_data = dialog.get_event_data()
