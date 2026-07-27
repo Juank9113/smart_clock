@@ -131,13 +131,17 @@ class SmartwatchRenderer(QWidget):
         return skins
 
     def _scan_custom_skins(self):
-        """Escanea la carpeta custom/ en busca de imágenes."""
+        """Escanea la carpeta custom/ en busca de imágenes .png, .jpg, etc."""
         custom_dir = SKINS_DIR / "custom"
+        
+        # Crear la carpeta custom si no existe
         if not custom_dir.exists():
+            custom_dir.mkdir(parents=True, exist_ok=True)
+            logger.info(f"Carpeta de skins personalizados creada: {custom_dir}")
             return
         
-        # Extensiones de imagen soportadas
-        image_extensions = {'.jpeg', '.jpg', '.png', '.bmp', '.gif'}
+        # Extensiones de imagen soportadas (incluye .png)
+        image_extensions = {'.png', '.jpeg', '.jpg', '.bmp', '.gif'}
         
         for file_path in custom_dir.iterdir():
             if file_path.is_file() and file_path.suffix.lower() in image_extensions:
